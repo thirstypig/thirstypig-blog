@@ -143,3 +143,46 @@ Full list: [roadmap](docs/product/roadmap.md) · [to-dos](docs/product/todos.md)
 ## Status file
 
 STATUS.md is read by Jimmy's claude.ai assistant as the source of truth. Whenever a change affects scope, stack, hosting, URLs, shipped features, open bugs, or next phases, update STATUS.md and its Last updated date in the SAME commit.
+
+## Project
+- Stack: Astro 6 static site + Tailwind v4 + TinaCMS admin, deployed on Vercel. Python 3 scripts in `scripts/` run the content and venue-tag pipelines. No backend; admin writes go to GitHub via its REST API (ADR-001).
+- Layout: `src/pages/` (routes), `src/components/`, `src/layouts/`, `src/utils/` (tested helpers), `src/plugins/` (remark), `src/content/posts/` (2,000+ Markdown posts), `src/data/`, `tina/` (admin screens), `scripts/` (Python and Node pipelines), `tests/e2e/` (Playwright), `docs/` (indexed knowledge base, see "Docs system" above).
+- Run: `npm install`, then `npm run dev` (TinaCMS + Astro on http://localhost:4321). `npm run setup:hooks` once to enable the pre-commit hook.
+- Tests: `npm test` runs typecheck, `test:unit` (Vitest), `test:py` (pytest in `scripts/`) and `test:e2e` (Playwright, 14 specs in `tests/e2e/`, against `astro preview`). Playwright IS installed (`@playwright/test`, `playwright.config.ts`).
+
+## Communication rules
+- End every task with a summary of 5 lines or fewer: what changed, what was tested and how, what is NOT tested, risks, and decisions needed from me.
+- Don't dump long logs or full files unless I ask.
+- When you need my input, ALWAYS use the AskUserQuestion tool. Never ask open-ended questions in chat.
+- Before any non-trivial change, state your assumptions in one line. Ask first if a wrong guess would waste real time.
+- Start bigger tasks in plan mode.
+
+## Testing rules
+- Before building a feature, turn each acceptance criterion in the spec into a test, and show me the test list first.
+- Tests must fail before the feature exists and pass after it's built.
+- Never edit a test just to make it pass without telling me why.
+- Every user-facing feature or page change needs a Playwright check of its main flow, added to `tests/e2e/`.
+- Run the full test suite and show me the results before saying a task is done.
+
+## Architecture rules
+- The feature modules are the 13 tags in `docs/README-DOCS.md` section 5 (`venue-tags`, `hitlist`, `taxonomy`, `post-layout`, and so on). Each module's code, data and tests stay together under the paths that table lists.
+- Route files in `src/pages/` stay where Astro's router needs them and stay thin. Never move or rename a route file to satisfy a folder rule; feature logic lives in `src/features/<name>/` or in component, `src/utils/` and data modules.
+- Never import from another module's internals, only from its public entry point (a component or a `src/utils/` module it exports).
+- Shared code goes in one place: `src/utils/` and `src/components/` for the site, `src/layouts/` for page shells, `scripts/shared/` for Python.
+- Ask me before changing anything outside the current module.
+- New features get a new module, not more code added to an existing one. A new module also gets a new tag in DOC-001 section 5, in the same commit.
+
+## Workflow rules
+- Commit after every working step with a clear message. (The pre-commit hook runs `validate:hitlist`, `test:unit` and `test:py`; run `npm run docs:refresh` before every push, per "Docs system" above.)
+- Before finishing, list the files you touched and what else could be affected.
+- Never put secrets in code. Use `.env`, and make sure it's in `.gitignore`. API key files `tina/fsq-config.json` and `tina/google-places-config.json` are gitignored; keep them that way.
+- Add logging to new features.
+- Read `docs/decisions.md` before changing architecture, and add a line for each new decision.
+  - Project rule above takes precedence: big decisions are ADRs (`docs/engineering/adrs/`) and small ones are one line in `docs/engineering/decision-log.md` (DOC-009). `docs/decisions.md` points there so there is only one log.
+
+## Second-opinion review
+- When I ask for a review, review as if you didn't write the code. Report only bugs, security holes, or data-loss risks, each tied to a spec requirement or a failing test. No style nitpicks.
+- External reviewers (like Codex) are read-only. Only Claude Code edits code.
+
+## Lessons learned
+- 2026-11-30: Asked an open-ended question in chat instead of using AskUserQuestion. Every question goes through the tool.
