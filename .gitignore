@@ -23,7 +23,9 @@ tina/fsq-config.json
 tina/google-places-config.json
 
 # Claude Code local config (may contain API keys in allowlists)
-.claude/
+.claude/*
+# ...except shared slash commands, which are safe to commit
+!.claude/commands/
 
 # macOS-specific files
 .DS_Store
