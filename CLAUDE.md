@@ -144,6 +144,10 @@ Full list: [roadmap](docs/product/roadmap.md) · [to-dos](docs/product/todos.md)
 
 STATUS.md is read by Jimmy's claude.ai assistant as the source of truth. Whenever a change affects scope, stack, hosting, URLs, shipped features, open bugs, or next phases, update STATUS.md and its Last updated date in the SAME commit.
 
+## Status handoff
+
+At the end of every session where anything changed (code, decisions, or plans), update STATUS.md: bump Last updated, rewrite the TL;DR, move finished items to Shipped recently, and refresh In progress / Next up / Needs Jimmy. Commit it with the session's other changes and push. Never put secrets, API keys, env values, passwords, or client/patient personal details in STATUS.md. Assume this file is public.
+
 ## Project
 - Stack: Astro 6 static site + Tailwind v4 + TinaCMS admin, deployed on Vercel. Python 3 scripts in `scripts/` run the content and venue-tag pipelines. No backend; admin writes go to GitHub via its REST API (ADR-001).
 - Layout: `src/pages/` (routes), `src/components/`, `src/layouts/`, `src/utils/` (tested helpers), `src/plugins/` (remark), `src/content/posts/` (2,000+ Markdown posts), `src/data/`, `tina/` (admin screens), `scripts/` (Python and Node pipelines), `tests/e2e/` (Playwright), `docs/` (indexed knowledge base, see "Docs system" above).
